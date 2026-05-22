@@ -1,17 +1,21 @@
-use iced::widget::{button, column, container, row, space, text};
+use iced::widget::{button, column, container, row, rule, space, text};
 use iced::{Center, Element, Fill};
 
 use crate::messages::Message;
 use crate::models::Habit;
 
 pub fn header(username: &str) -> Element<'_, Message> {
-    row![
-        text(format!("Welcome, {}", username)).size(24),
-        space().width(Fill),
-        button("Logout").on_press(Message::Logout),
+    column![
+        row![
+            text(format!("Welcome, {}", username)).size(24),
+            space().width(Fill),
+            button("Logout").on_press(Message::Logout),
+        ]
+        .align_y(Center)
+        .width(Fill),
+        rule::horizontal(3)
     ]
-    .align_y(Center)
-    .width(Fill)
+    .spacing(5)
     .into()
 }
 
