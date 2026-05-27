@@ -7,3 +7,6 @@ edition = "2024"
 chrono = "0.4.44"
 iced = "0.14.0"
 iced_aw = "0.14.1"
+sqlx = { version = "0.8.6", features = ["runtime-tokio-native-tls", "sqlite"]}
+
+tokio = { version = "1.52.3", features = ["full"] }

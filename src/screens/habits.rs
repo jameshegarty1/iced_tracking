@@ -7,7 +7,7 @@ use iced_aw::number_input;
 
 use crate::components::{habits_list, header};
 use crate::messages::Message;
-use crate::models::{FrequencyKind, Habit};
+use crate::models::{FrequencyKind, Habit, NewHabit};
 
 pub struct HabitForm {
     pub expanded: bool,
@@ -73,13 +73,24 @@ impl HabitsScreen {
                 .width(Fill);
 
             let submit = button("Submit").on_press_with(|| {
-                Message::NewHabit(Habit {
+                Message::NewHabit(NewHabit {
                     name: self.habit_form.name.clone(),
-                    frequency_kind: self.habit_form.selected_frequency_kind.unwrap_or_default(),
-                    frequency: self.habit_form.frequency,
-                    completions: Vec::new(),
-                    last_reset: NaiveDate::default(),
+                    frequency_kind: self
+                        .habit_form
+                        .selected_frequency_kind
+                        .unwrap_or_default()
+                        .to_string(),
+                    frequency: self.habit_form.frequency.into(),
                 })
+                /*
+                                Message::NewHabit(Habit {
+                                    name: self.habit_form.name.clone(),
+                                    frequency_kind: self.habit_form.selected_frequency_kind.unwrap_or_default(),
+                                    frequency: self.habit_form.frequency,
+                                    completions: Vec::new(),
+                                    last_reset: NaiveDate::default(),
+                                })
+                */
             });
 
             container(

@@ -5,13 +5,21 @@ pub struct CompletionRecord {
     pub completed_at: NaiveDateTime,
 }
 
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, sqlx::FromRow)]
 pub struct Habit {
+    pub id: i64,
     pub name: String,
     pub frequency_kind: FrequencyKind,
-    pub frequency: u8,
+    pub frequency: i64,
     pub completions: Vec<CompletionRecord>,
     pub last_reset: NaiveDate,
+}
+
+#[derive(Debug, Clone)]
+pub struct NewHabit {
+    pub name: String,
+    pub frequency: i64,
+    pub frequency_kind: String,
 }
 
 #[derive(Debug, Clone, PartialEq, Copy)]
@@ -56,11 +64,11 @@ impl FrequencyKind {
 }
 
 impl Habit {
-    pub fn completions_this_period(&self, today: NaiveDate) -> u8 {
+    pub fn completions_this_period(&self, today: NaiveDate) -> i64 {
         self.completions
             .iter()
             .filter(|c| self.is_in_current_period(c.completed_at.date(), today))
-            .count() as u8
+            .count() as i64
     }
 
     fn is_in_current_period(&self, date: NaiveDate, today: NaiveDate) -> bool {

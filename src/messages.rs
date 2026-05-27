@@ -1,4 +1,4 @@
-use crate::models::{FrequencyKind, Habit};
+use crate::models::{FrequencyKind, Habit, NewHabit};
 use chrono::NaiveDate;
 
 #[derive(Debug, Clone)]
@@ -17,6 +17,7 @@ pub enum Message {
     FrequencySubmitted,
     NameChanged(String),
     SubmitPressed,
-    NewHabit(Habit),
+    NewHabit(NewHabit),
+    HabitCreated(Habit),
     Closed,
 }
