@@ -2,3 +2,7 @@
 *.db
 .env
 .sqlx
+assets/
+dist/
+.idea
+habits.db*

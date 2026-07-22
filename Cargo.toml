@@ -3,10 +3,46 @@ name = "iced-habits"
 version = "0.1.0"
 edition = "2024"
 
-[dependencies]
-chrono = "0.4.44"
-iced = "0.14.0"
-iced_aw = "0.14.1"
-sqlx = { version = "0.8.6", features = ["runtime-tokio-native-tls", "sqlite"]}
+[lib]
+path = "src/lib.rs"
 
+[[bin]]
+name = "client"
+path = "src/client/main.rs"
+required-features = ["gui"]
+
+[[bin]]
+name = "server"
+path = "src/server/main.rs"
+
+[dependencies]
+chrono = { version = "0.4.44", features = ["serde"] }
+serde = { version = "1.0", features = ["derive"] }
+iced = { version = "0.14.0", optional = true }
+iced_aw = { version = "0.14.1", optional = true }
+
+[target.'cfg(target_arch = "wasm32")'.dependencies]
+wasm-bindgen-futures = "0.4"
+reqwest = { version = "0.12", default-features = false, features = ["json"] }
+
+
+# Native dependencies (server + client HTTP)
+[target.'cfg(not(target_arch = "wasm32"))'.dependencies]
+ureq = { version = "3", features = ["json"] }
+sqlx = { version = "0.8.6", features = ["runtime-tokio-rustls", "sqlite"] }
+tower-http = { version = "0.6", features = ["cors", "trace"] }
+axum = "0.8"
+axum-extra = { version = "0.10", features = ["typed-header"] }
+serde_json = "1.0"
+jsonwebtoken = "9"
+argon2 = { version = "0.5", features = ["std"] }
+rand = "0.8"
+dotenvy = "0.15"
+tracing = "0.1.44"
+tracing-subscriber = { version = "0.3.23", features = ["env-filter"] }
 tokio = { version = "1.52.3", features = ["full"] }
+
+
+[features]
+default = ["gui"]
+gui = ["iced", "iced_aw"]

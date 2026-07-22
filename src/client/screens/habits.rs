@@ -1,13 +1,12 @@
-use chrono::NaiveDate;
 use iced::Alignment::Start;
-use iced::widget::{button, column, combo_box, container, row, text_input, toggler};
+use iced::widget::{button, column, combo_box, container, row, text, text_input, toggler};
 use iced::{Center, Element, Fill, FillPortion};
 
 use iced_aw::number_input;
 
 use crate::components::{habits_list, header};
 use crate::messages::Message;
-use crate::models::{FrequencyKind, Habit, NewHabit};
+use iced_habits::models::{FrequencyKind, Habit, NewHabit};
 
 pub struct HabitForm {
     pub expanded: bool,
@@ -15,6 +14,7 @@ pub struct HabitForm {
     pub name: String,
     pub frequency: u8,
 }
+
 impl Default for HabitForm {
     fn default() -> Self {
         HabitForm {
@@ -31,6 +31,7 @@ pub struct HabitsScreen {
     pub habits: Vec<Habit>,
     pub frequencies: combo_box::State<FrequencyKind>,
     pub habit_form: HabitForm,
+    pub error: Option<String>,
 }
 
 impl HabitsScreen {
@@ -40,8 +41,10 @@ impl HabitsScreen {
             habits: Vec::new(),
             frequencies: combo_box::State::new(FrequencyKind::ALL.to_vec()),
             habit_form: HabitForm::default(),
+            error: None,
         }
     }
+
     pub fn reset(&mut self) {
         self.habit_form.frequency = 1;
         self.habit_form.selected_frequency_kind = Some(FrequencyKind::default());
@@ -82,15 +85,6 @@ impl HabitsScreen {
                         .to_string(),
                     frequency: self.habit_form.frequency.into(),
                 })
-                /*
-                                Message::NewHabit(Habit {
-                                    name: self.habit_form.name.clone(),
-                                    frequency_kind: self.habit_form.selected_frequency_kind.unwrap_or_default(),
-                                    frequency: self.habit_form.frequency,
-                                    completions: Vec::new(),
-                                    last_reset: NaiveDate::default(),
-                                })
-                */
             });
 
             container(
@@ -114,9 +108,16 @@ impl HabitsScreen {
     }
 
     pub fn view(&self) -> Element<'_, Message> {
+        let error_text = if let Some(err) = &self.error {
+            text(err).color([1.0, 0.0, 0.0])
+        } else {
+            text("")
+        };
+
         container(
             column![
-                header(&self.username),
+                header(&self.username, true),
+                error_text,
                 self.new_habit_form(),
                 habits_list(&self.habits),
             ]
